@@ -89,4 +89,24 @@ W.advance(2); check(row.headText == "SHIELD DOWN", "test: SHIELD DOWN")
 W.advance(2.1); check(row.state == "idle", "test ends")
 local src = io.open("BarrierReef.lua"):read("*a")
 check(not src:find("CastSpell") and not src:find("TargetUnit") and not src:find("UseAction"), "no cast, target or movement calls")
+
+-- Live events remain authoritative during a preview and when observations are incomplete.
+reset(); BR.Test(); W.advance(0.1); fight(); barrier(); W.advance(6)
+check(BR.castAt ~= nil and BR.state == "buff", "record the real Ice Barrier cast during the preview")
+
+reset(); S.cast(IB); W.advance(61)
+S.castSecretInCombat = true; fight(); S.cast(IB)
+check(BR.modes.buff == "none" and BR.state ~= "down", "a previously readable cast does not identify a new hidden cast")
+W.advance(BR.BUFF_SECONDS + 0.1)
+check(BR.state == "down", "the hidden cast no longer matters after its full potential window")
+
+reset(); S.never[IB] = true; S.never[FP] = true; fight(); barrier()
+local readPlayerAura = C_UnitAuras.GetPlayerAuraBySpellID
+C_UnitAuras.GetPlayerAuraBySpellID = function(id)
+  if id == IB then error("aura query failed") end
+  return readPlayerAura(id)
+end
+BR.Update()
+check(BR.state == "buff" and BR.shield == "unknown", "an actual failed shield aura read remains unknown")
+C_UnitAuras.GetPlayerAuraBySpellID = readPlayerAura
 W.done("BarrierReef")

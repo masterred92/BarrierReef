@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.2
+
+- Keep tracking Ice Barrier during previews and avoid declaring the shield down or cooldown ready from unreadable aura and cast observations.
+
 ## 1.0.1 (Nov 20, 2026)
 
 - Layout fixes (FrostSuite-1.0 r4, shared by the suite): a status too long to sit beside the title moves to its own line instead of running into it, and box heights fit their text.
